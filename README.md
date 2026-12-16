@@ -24,6 +24,8 @@ glocalMerchant.parentMid = <parent_mid>
 Once you have our public and private key files, move them to the required folder under resources, such that develop, uat and production keys are moved to 
 `resources/dev/`, `resources/uat/` and `resources/prod/` folders respectively.
 
+Do not commit key files. `.gitignore` blocks the common key file types.
+
 Once they are moved, set the payglocal config file with the following information:
 ```ini
 [Properties]
@@ -71,6 +73,7 @@ Tests can be run by running the following code in the project directory.
 ```bash
 python3 -m unittest discover -v
 ```
+The tests generate throwaway keys in a temporary folder, so no key files are needed.
 
 ### Running Coverage Tests
 
