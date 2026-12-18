@@ -11,6 +11,7 @@ from jwcrypto.common import json_encode
 
 import pem_file_helper
 from jwt_helper import JwtHelper
+from tests import PRIVATE_KEY_KID, PUBLIC_KEY_KID
 
 
 class TestJwtHelper(TestCase):
@@ -51,7 +52,7 @@ class TestJwtHelper(TestCase):
     def test_create_jws_token_with_rsa(self):
         jws_headers = {
             'alg': jjwt.ALGORITHMS.RS256,
-            'kid': 'c0f6da59-c64f-478b-9f13-a22314b232e6',
+            'kid': PRIVATE_KEY_KID,
             'x-gl-merchantId': 'mid',
             'x-gl-enc': 'true',
             'issued-by': 'mid',
@@ -79,7 +80,7 @@ class TestJwtHelper(TestCase):
         jwe_headers = {
             'alg': jjwe.ALGORITHMS.RSA_OAEP_256,
             'enc': jjwe.ALGORITHMS.A128CBC_HS256,
-            'kid': '1c2a4b36-5449-4ed3-90a6-0a7999874234',
+            'kid': PUBLIC_KEY_KID,
             'iat': str(int(time.time()*1000)),
             'exp': 300000,
             'issued-by': 'mid',

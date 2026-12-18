@@ -1,0 +1,10 @@
+# Key material: never commit real or test keys
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# Compiled files can embed constants from source, including keys
+*.pyc
+__pycache__/
