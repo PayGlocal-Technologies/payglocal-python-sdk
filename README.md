@@ -3,10 +3,11 @@
 
 This is the python implementation of PayGlocal's Glocal API Client. 
 
+**Python:** 3.8 or later (tested on 3.9 to 3.13).
+
 **Packages Required:** 
 ```
 jwcrypto
-python-jose
 coverage
 ```
 

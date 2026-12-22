@@ -4,12 +4,7 @@ import json
 import logging as log
 import time
 
-from jwcrypto import jwe, jws
-
-import jose.jwt
-import jose.jwe
-import jose.jwk
-import jose.jws
+from jwcrypto import jwe, jwk, jws
 from jwcrypto.common import json_encode
 
 from properties_reader import PropertiesFile
@@ -17,9 +12,9 @@ from properties_reader import PropertiesFile
 
 class JwtHelper:
     DIGEST_ALGORITHM = "SHA-256"
-    JWS_ALGORITHM = jose.jwt.ALGORITHMS.RS256
-    JWE_ALGORITHM = jose.jwe.ALGORITHMS.RSA_OAEP_256
-    JWE_ENCRYPTION_METHOD = jose.jwe.ALGORITHMS.A128CBC_HS256
+    JWS_ALGORITHM = 'RS256'
+    JWE_ALGORITHM = 'RSA-OAEP-256'
+    JWE_ENCRYPTION_METHOD = 'A128CBC-HS256'
     TOKEN_EXPIRY_TIME_IN_MILLISECONDS = 300000
     GLOCAL_PROPERTIES = PropertiesFile()
 
@@ -144,11 +139,28 @@ class JwtHelper:
             bool: True if the token is valid, False otherwise.
         """
         try:
-            payload = jose.jwt.get_unverified_claims(token)
-            jose.jws.verify(token, public_key, self.JWS_ALGORITHM)
+            # Only RS256 is accepted, so a token cannot switch to HS256 or 'none'.
+            jws_token = jws.JWS()
+            jws_token.deserialize(token, key=self._to_jwk(public_key), alg=self.JWS_ALGORITHM)
+            payload = json.loads(jws_token.payload)
+            if not isinstance(payload, dict):
+                raise ValueError('JWS payload is not a JSON object.')
             print('Payload after verification: ' + str(payload))
             return True
 
         except Exception as e:
             log.error(e)
             return False
+
+    @staticmethod
+    def _to_jwk(key):
+        """Accept a jwcrypto JWK, a PEM (str or bytes) or a JWK dict, as the earlier python-jose verify did."""
+        if isinstance(key, jwk.JWK):
+            return key
+        if isinstance(key, str):
+            key = key.encode('utf-8')
+        if isinstance(key, bytes):
+            return jwk.JWK.from_pem(key)
+        if isinstance(key, dict):
+            return jwk.JWK(**key)
+        raise TypeError('Unsupported public key type: ' + type(key).__name__)
