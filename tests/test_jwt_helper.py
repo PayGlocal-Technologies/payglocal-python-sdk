@@ -4,8 +4,6 @@ import json
 import time
 from unittest import TestCase, mock
 
-from jose import jwe as jjwe
-from jose import jwt as jjwt
 from jwcrypto import jwe, jws
 from jwcrypto.common import json_encode
 
@@ -51,7 +49,7 @@ class TestJwtHelper(TestCase):
     @mock.patch('time.time', mock.MagicMock(return_value=12345))
     def test_create_jws_token_with_rsa(self):
         jws_headers = {
-            'alg': jjwt.ALGORITHMS.RS256,
+            'alg': 'RS256',
             'kid': PRIVATE_KEY_KID,
             'x-gl-merchantId': 'mid',
             'x-gl-enc': 'true',
@@ -78,8 +76,8 @@ class TestJwtHelper(TestCase):
     @mock.patch('time.time', mock.MagicMock(return_value=12345))
     def test_create_jwe_token(self):
         jwe_headers = {
-            'alg': jjwe.ALGORITHMS.RSA_OAEP_256,
-            'enc': jjwe.ALGORITHMS.A128CBC_HS256,
+            'alg': 'RSA-OAEP-256',
+            'enc': 'A128CBC-HS256',
             'kid': PUBLIC_KEY_KID,
             'iat': str(int(time.time()*1000)),
             'exp': 300000,

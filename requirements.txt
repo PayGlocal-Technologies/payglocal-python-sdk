@@ -1,3 +1,2 @@
-jwcrypto==1.4.2
-python-jose==3.3.0
+jwcrypto==1.5.7
 coverage==7.2.0
